@@ -69,6 +69,24 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ev small{font-family:Cinzel,Georgia,serif;font-size:.62rem;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
 .cell{min-height:96px}
 .cell.has{background:color-mix(in srgb,var(--gold) 7%,var(--surface))}
+
+/* phones: the ten-day grid becomes a list of the days that have events */
+@media (max-width:700px){
+ body{padding:18px 12px}
+ .chrow button{min-width:48px;padding:9px 10px}
+ .month{margin-bottom:22px}
+ .month.empty{display:none}
+ .mname{font-size:1.25rem;width:auto}
+ .mscroll{overflow:visible;padding:0}
+ .grid{display:block!important;min-width:0!important;border:0;background:transparent;box-shadow:none}
+ .dh{display:none}
+ .cell{display:none;min-height:60px;border:1px solid var(--line);margin:0 0 8px;padding:10px 12px 10px 78px;background:var(--surface);box-shadow:0 0 0 2px var(--bg),0 0 0 3px color-mix(in srgb,var(--gold) 45%,transparent)}
+ .cell.has{display:block}
+ .cell .n{left:12px;top:9px;font-size:1.35rem}
+ .cell::after{content:attr(data-d);position:absolute;left:12px;top:38px;font-family:Cinzel,Georgia,serif;font-size:.62rem;letter-spacing:.06em;color:var(--muted)}
+ .txt{min-height:0}
+ .ev{font-size:1.02rem}
+}
 </style>
 </head>
 <body>
@@ -99,7 +117,7 @@ MONTHS.forEach(([name,len],mi)=>{
   DAYS.slice(0,cols).forEach(d=>{const x=document.createElement("div");x.className="dh";x.textContent=d;g.appendChild(x)});
   cells[mi]=[];
   for(let i=0;i<len;i++){
-    const c=document.createElement("div");c.className="cell";
+    const c=document.createElement("div");c.className="cell";c.dataset.d=DAYS[i%cols];
     const n=document.createElement("span");n.className="n";n.textContent=i+1;
     const t=document.createElement("div");t.className="txt";t.setAttribute("aria-label",name+" day "+(i+1));
     c.append(n,t);g.appendChild(c);cells[mi][i]={c,t};
@@ -117,6 +135,7 @@ function show(upto){
     t.appendChild(s);c.classList.add("has");count++;
     if(ch===upto&&!first)first=c;
   });
+  document.querySelectorAll(".month").forEach(s=>s.classList.toggle("empty",!s.querySelector(".cell.has")));
   document.querySelectorAll(".chrow button[data-k]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===upto?"true":"false"));
   const c=CH.find(x=>x[0]===upto);
   document.getElementById("status").textContent=upto?("Showing "+count+" events up to the end of "+c[1]+", "+c[2]+"."):"Nothing shown yet.";

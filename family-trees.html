@@ -116,6 +116,36 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pao .title{background:linear-gradient(#f6df9c,#a9781f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pao .crest{border-color:var(--gold);outline-color:var(--gold)}
 .detail.pao{background:linear-gradient(#2a1347,#150721)}
+
+/* phones: the wide tapestry becomes a column of generations, oldest at the top */
+.mlist{display:none}
+@media (max-width:760px){
+ .court{padding:12px}
+ .court .scroller{display:none}
+ .mlist{display:block;padding:18px 10px 120px;border:3px solid var(--gold);outline:1px solid var(--gold);outline-offset:-10px;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 20%,#7d1a2e 0%,var(--wine) 55%,var(--wine-deep) 100%)}
+ .pao .mlist{background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 20%,#4b2380 0%,#2d1250 55%,#14061f 100%)}
+ .mhead{display:flex;align-items:center;gap:14px;margin:0 4px 18px}
+ .mcrest{all:unset;cursor:pointer;flex:0 0 34%;aspect-ratio:3320/2500;background:var(--flag) center/cover;border:2px solid var(--silver);box-shadow:0 6px 14px rgba(0,0,0,.6)}
+ .pao .mcrest{background-image:var(--flag2);aspect-ratio:700/510;border-color:var(--gold)}
+ .mcrest:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+ .mhead h1{margin:0;flex:1;text-align:right;font:700 1.55rem/1 "Cinzel Decorative",Georgia,serif;background:linear-gradient(#f6f4ff,#8f8aac);-webkit-background-clip:text;background-clip:text;color:transparent}
+ .pao .mhead h1{background:linear-gradient(#f6df9c,#a9781f);-webkit-background-clip:text;background-clip:text}
+ .mhead h1 small{display:block;font:700 .7rem "Cinzel",serif;letter-spacing:.3em;margin-bottom:4px}
+ .mhint{text-align:center;font-style:italic;color:var(--gold);font-size:.95rem;margin:-6px 0 14px}
+ .gen{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px}
+ .gsep{display:flex;justify-content:center;gap:10px;margin:14px 0}
+ .gsep svg{width:20px;height:24px;fill:#0b0508;stroke:#c2344f;stroke-width:4;opacity:.85}
+ .pao .gsep svg{fill:#a9812c;stroke:#f2db93}
+ .card{all:unset;cursor:pointer;width:calc(33.3% - 8px);max-width:128px;display:grid;justify-items:center;gap:6px}
+ .card i{display:block;width:100%;aspect-ratio:.75;background-size:100% 100%;border-radius:40% 40% 6px 6px/30% 30% 6px 6px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));transition:box-shadow .3s}
+ .card[aria-pressed=true] i,.card:focus-visible i{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,190,90,.7)}
+ .card span{display:block;width:100%;padding:4px 2px 5px;text-align:center;background:linear-gradient(#17090d,#0b0406);border:1px solid var(--silver);border-radius:5px 5px 2px 2px;font-family:"Cinzel",Georgia,serif}
+ .pao .card span{border-color:#c9a24a;background:linear-gradient(#1b0a2b,#0d0416)}
+ .card small{display:block;font-size:.55rem;letter-spacing:.2em;color:var(--gold)}
+ .card b{display:block;font-size:.82rem;color:#e8e6f7;letter-spacing:.03em}
+ .pao .card b{color:#f4e5b4}.pao .card small{color:#cbb6ff}
+}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="paw" viewBox="-50 -60 100 120"><path d="M0-2C22-2 36 22 30 38C26 52 10 48 0 44C-10 48-26 52-30 38C-36 22-22-2 0-2Z"/><ellipse cx="-35" cy="-12" rx="10" ry="14" transform="rotate(-28 -35 -12)"/><ellipse cx="-13" cy="-38" rx="10" ry="15"/><ellipse cx="13" cy="-38" rx="10" ry="15"/><ellipse cx="35" cy="-12" rx="10" ry="14" transform="rotate(28 35 -12)"/></symbol>
@@ -307,7 +337,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <aside class="detail" id="detail" aria-live="polite"><button class="x" id="dx" aria-label="Close details">×</button><h2 id="dn"></h2><p id="dp"></p></aside>
 <script>
 var detail=document.getElementById('detail'),dn=document.getElementById('dn'),dp=document.getElementById('dp'),cur=null,active=null;
-function closeDetail(){if(cur)cur.setAttribute('aria-pressed','false');cur=null;detail.classList.remove('on')}
+function closeDetail(){document.querySelectorAll('.card[aria-pressed=true]').forEach(function(o){o.setAttribute('aria-pressed','false')});if(cur)cur.setAttribute('aria-pressed','false');cur=null;detail.classList.remove('on')}
 document.querySelectorAll('.spot').forEach(function(s){s.onclick=function(){
   if(cur)cur.setAttribute('aria-pressed','false');
   if(cur===s){cur=null;detail.classList.remove('on');return}
@@ -319,4 +349,28 @@ document.querySelectorAll('.banner').forEach(function(b){b.onclick=function(){
   active.querySelector('.crest').focus({preventScroll:true});window.lastBanner=b}});
 document.querySelectorAll('[data-close]').forEach(function(c){c.onclick=function(){closeDetail();document.body.classList.remove('open');if(active)active.classList.remove('show');if(window.lastBanner)window.lastBanner.focus()}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDetail()});
+// phones: build a column of generations from the tapestry's own portraits
+document.querySelectorAll('.court').forEach(function(court){
+  var pao=court.classList.contains('pao'),sym=pao?'#scale':'#paw';
+  var list=document.createElement('div');list.className='mlist';
+  var title=court.querySelector('.title');
+  list.innerHTML='<div class="mhead"><button class="mcrest" aria-label="Return to the banners"></button><h1>'+title.innerHTML+'</h1></div><p class="mhint">Touch a portrait to read about them</p>';
+  list.querySelector('.mcrest').onclick=function(){court.querySelector('.crest').click()};
+  var rows={};
+  court.querySelectorAll('.spot').forEach(function(s){var top=parseFloat(s.style.top);(rows[top]=rows[top]||[]).push(s)});
+  Object.keys(rows).map(Number).sort(function(a,b){return a-b}).forEach(function(top,gi){
+    if(gi){var sep=document.createElement('div');sep.className='gsep';sep.setAttribute('aria-hidden','true');
+      sep.innerHTML=[0,1,2].map(function(){return '<svg viewBox="-50 -60 100 120"><use href="'+sym+'"/></svg>'}).join('');list.appendChild(sep)}
+    var gen=document.createElement('div');gen.className='gen';
+    rows[top].sort(function(a,b){return parseFloat(a.style.left)-parseFloat(b.style.left)}).forEach(function(s){
+      var c=document.createElement('button');c.className='card';c.setAttribute('aria-pressed','false');c.setAttribute('aria-label',s.getAttribute('aria-label'));
+      var im=document.createElement('i');im.style.backgroundImage=s.style.backgroundImage;
+      var pl=document.createElement('span');pl.innerHTML='<small></small><b></b>';pl.firstChild.textContent=s.dataset.t.toUpperCase();pl.lastChild.textContent=s.dataset.n;
+      c.append(im,pl);
+      c.onclick=function(){s.click();list.querySelectorAll('.card').forEach(function(o){o.setAttribute('aria-pressed','false')});if(s.getAttribute('aria-pressed')==='true')c.setAttribute('aria-pressed','true')};
+      gen.appendChild(c)});
+    list.appendChild(gen)});
+  court.appendChild(list);
+});
+
 </script></body></html>

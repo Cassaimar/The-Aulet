@@ -11,13 +11,14 @@
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
+html,body{margin:0;min-height:100%;overflow-x:hidden;overflow-x:clip;max-width:100%}
+
 body{background:#05060a;color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 main{max-width:760px;margin:0 auto;padding:22px 14px 60px;display:flex;flex-direction:column;align-items:center}
-h1{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.14em;color:var(--gold);font-size:clamp(1.5rem,5vw,2.3rem);margin:4px 0 0;text-align:center}
+h1{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.14em;padding-left:.14em;color:var(--gold);font-size:clamp(1.5rem,5vw,2.3rem);margin:4px 0 0;text-align:center}
 .trs{font-family:'Traysian',Georgia,serif;text-transform:uppercase;letter-spacing:.04em}
 .sub{color:var(--muted);font-style:italic;text-align:center;margin:4px 0 0;font-size:1.05rem}
-.sub .trs{font-size:1.6em;color:#d9bd73;font-style:normal;letter-spacing:.12em}
+.sub .trs{font-size:1.6em;color:#d9bd73;font-style:normal;letter-spacing:.12em;padding-left:.12em}
 
 /* the brooch: drawn in the pieces' own 2500-unit space, scaled to fit */
 #wrap{width:min(94vw,600px);position:relative;margin:10px auto 0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -98,15 +99,7 @@ h1{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.14em;color:v
 </section>
 </main>
 
-<button class="tiny" id="openLinks">Links</button>
-<div id="links" role="dialog" aria-modal="true" aria-labelledby="lh">
- <div class="box">
-  <h3 id="lh">Where each piece leads</h3>
-  <p>Put this page in the same folder as your other pages, and the file names below will just work. If a page lives somewhere else, paste its full address instead. Changes save in this browser.</p>
-  <div id="linkFields"></div>
-  <div class="btns" style="margin-top:16px"><button class="btn" id="saveLinks">Save</button><button class="btn alt" id="resetLinks">Reset</button><button class="btn alt" id="closeLinks">Close</button></div>
- </div>
-</div>
+
 
 <script>
 {
@@ -132,7 +125,7 @@ const PIECES=[
 ];
 const N=PIECES.length;
 const KEY='aulet-brooch-links-v3';
-let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let saved={};
 const linkOf=id=>{if(saved[id]!=null&&saved[id]!=='')return saved[id];for(const p of PIECES){if(p.id===id)return p.link;if(p.extra&&p.extra.id===id)return p.extra.link}return ''};
 
 const stage=document.getElementById('stage'),wrap=document.getElementById('wrap');
@@ -233,16 +226,6 @@ document.addEventListener('keydown',e=>{
  if(open&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();const n=hot<0?0:(hot+(e.key==='ArrowRight'?1:-1)+N)%N;segs[n].k.focus()}
 });
 
-// links dialog
-const lb=document.getElementById('links'),lf=document.getElementById('linkFields');
-const ALL=[];PIECES.forEach(p=>{ALL.push([p.id,p.name,p.link]);if(p.extra)ALL.push([p.extra.id,p.name+' — editor',p.extra.link])});
-function openLinks(){lf.textContent='';ALL.forEach(([id,name,def])=>{const l=document.createElement('label');l.textContent=name;l.htmlFor='ln-'+id;const inp=document.createElement('input');inp.id='ln-'+id;inp.value=linkOf(id);inp.placeholder=def;inp.spellcheck=false;lf.append(l,inp)});lb.classList.add('on');lf.querySelector('input').focus()}
-function closeLinks(){lb.classList.remove('on');document.getElementById('openLinks').focus()}
-document.getElementById('openLinks').onclick=openLinks;
-document.getElementById('closeLinks').onclick=closeLinks;
-lb.addEventListener('click',e=>{if(e.target===lb)closeLinks()});
-document.getElementById('saveLinks').onclick=()=>{ALL.forEach(([id])=>{saved[id]=document.getElementById('ln-'+id).value.trim()});try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}closeLinks()};
-document.getElementById('resetLinks').onclick=()=>{saved={};try{localStorage.removeItem(KEY)}catch(e){}openLinks()};
 
 layout();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>{if(!open){open=true;layout()}},1400);
@@ -326,8 +309,8 @@ function frame(){
  layers.forEach(L=>{const ox=-px*L.p,oy=((-sy*L.f-py*L.p)%H+H)%H;ctx.globalAlpha=L.al;
   for(const yy of [oy-H,oy])for(const xx of [ox-W,ox,ox+W]){if(xx>W||xx+W<0)continue;ctx.drawImage(L.c,xx,yy,W,H)}});
  ctx.globalAlpha=1;
- const R=Math.max(26,Math.min(96,Math.min(W,H)*.075)),tall=W<H*.9;
- moons.forEach(m=>{const mx=(tall?(m.fx<.5?.11:.89):m.fx)*W-px*30,my=(tall?m.fy*.42:m.fy)*H-sy*.35-py*30;
+ const tall=W<H*.9,R=Math.max(30,Math.min(96,Math.min(W,H)*(tall?.085:.075)));
+ moons.forEach(m=>{const mx=(tall?(m.fx<.5?.13:.87):m.fx)*W-px*30,my=(tall?m.fy*.42:m.fy)*H-sy*.35-py*30;
   if(my<-R*3)return;
   ctx.globalCompositeOperation='lighter';
   glow(ctx,mx+m.L*R*.3,my,R*5,[[0,'rgba(150,175,230,.18)'],[.15,'rgba(120,150,220,.1)'],[1,'rgba(40,70,160,0)']]);
